@@ -1,0 +1,12 @@
+BEGIN;
+CREATE EXTENSION IF NOT EXISTS postgis;
+CREATE SCHEMA IF NOT EXISTS geo;
+CREATE TABLE geo.territory (id uuid PRIMARY KEY, parent_id uuid REFERENCES geo.territory(id), name text NOT NULL CHECK (length(trim(name))>0), kind text NOT NULL CHECK (kind IN ('region','prefecture','commune','quartier','secteur')), boundary geometry(MultiPolygon,4326), CHECK (parent_id IS DISTINCT FROM id), CHECK (boundary IS NULL OR ST_IsValid(boundary)));
+CREATE TABLE geo.road (id uuid PRIMARY KEY, territory_id uuid NOT NULL REFERENCES geo.territory(id), label text NOT NULL, centerline geometry(LineString,4326) NOT NULL CHECK (ST_IsValid(centerline) AND NOT ST_IsEmpty(centerline)));
+CREATE TABLE geo.building (id uuid PRIMARY KEY, territory_id uuid NOT NULL REFERENCES geo.territory(id), footprint geometry(MultiPolygon,4326), CHECK (footprint IS NULL OR ST_IsValid(footprint)));
+CREATE TABLE geo.entrance (id uuid PRIMARY KEY, building_id uuid NOT NULL REFERENCES geo.building(id), position geometry(Point,4326) NOT NULL CHECK (NOT ST_IsEmpty(position) AND ST_X(position) BETWEEN -180 AND 180 AND ST_Y(position) BETWEEN -90 AND 90));
+CREATE INDEX territory_boundary_gix ON geo.territory USING gist(boundary);
+CREATE INDEX road_centerline_gix ON geo.road USING gist(centerline);
+CREATE INDEX building_footprint_gix ON geo.building USING gist(footprint);
+CREATE INDEX entrance_position_gix ON geo.entrance USING gist(position);
+COMMIT;
