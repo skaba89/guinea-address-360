@@ -4,7 +4,7 @@ permissions:
   contents: read
 jobs:
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     defaults:
       run:
         working-directory: tests/browser
@@ -14,5 +14,6 @@ jobs:
         with:
           node-version: '22'
       - run: npm install
+      - run: npm audit --audit-level=high
       - run: npx playwright install --with-deps chromium
       - run: npm test
