@@ -1,0 +1,5 @@
+const form=document.querySelector('#capture'), status=document.querySelector('#status');
+const db=new Promise((resolve,reject)=>{const r=indexedDB.open('ga360-demo',1);r.onupgradeneeded=()=>r.result.createObjectStore('captures',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});
+document.querySelector('#gps').onclick=()=>navigator.geolocation?.getCurrentPosition(p=>{form.elements.lon.value=p.coords.longitude;form.elements.lat.value=p.coords.latitude},()=>status.textContent='GPS indisponible');
+form.onsubmit=async e=>{e.preventDefault();try{const lon=Number(form.elements.lon.value),lat=Number(form.elements.lat.value);if(!form.reportValidity()||!Number.isFinite(lon)||!Number.isFinite(lat))return;const d=await db;const tx=d.transaction('captures','readwrite');tx.objectStore('captures').add({id:crypto.randomUUID(),lon,lat,status:'local',synthetic:true});tx.oncomplete=()=>status.textContent='Brouillon local enregistré';tx.onerror=()=>status.textContent='Échec du stockage';}catch{status.textContent='Stockage indisponible'}};
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
