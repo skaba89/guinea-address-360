@@ -1,0 +1,15 @@
+name: Map documentation qualification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  documentation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify required contract sections
+        run: |
+          test -s docs/map-contract.md
+          for term in EPSG:4326 GeoJSON UUID MapLibre attribution; do
+            grep -q "$term" docs/map-contract.md
+          done
