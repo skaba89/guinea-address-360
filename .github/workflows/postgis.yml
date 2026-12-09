@@ -1,0 +1,35 @@
+name: PostGIS qualification
+on:
+  pull_request:
+  push:
+permissions:
+  contents: read
+jobs:
+  schema:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: geo_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U test -d geo_test"
+          --health-interval 10s --health-timeout 5s --health-retries 10
+    env:
+      PGPASSWORD: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - run: psql -h localhost -U test -d geo_test -v ON_ERROR_STOP=1 -f infrastructure/postgis/001_initial.sql
+      - run: |
+          psql -h localhost -U test -d geo_test -v ON_ERROR_STOP=1 <<'SQL'
+          INSERT INTO geo.territory(id,name,kind) VALUES ('00000000-0000-0000-0000-000000000001','DEMO','commune');
+          INSERT INTO geo.road(id,territory_id,label,centerline) VALUES ('00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001','DEMO',ST_GeomFromText('LINESTRING(0 0,1 1)',4326));
+          DO $$ BEGIN
+            IF (SELECT count(*) FROM geo.road) <> 1 THEN RAISE EXCEPTION 'road insert failed'; END IF;
+          END $$;
+          SQL
