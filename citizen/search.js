@@ -1,0 +1,1 @@
+document.querySelector('#search').onsubmit=e=>{e.preventDefault();const code=document.querySelector('#code').value.trim().toUpperCase();document.querySelector('#result').textContent=code==='DEMO-R001-24'?'Adresse fictive : voie R001, numéro 24. Non officielle.':'Aucun résultat dans le jeu de démonstration.'};
