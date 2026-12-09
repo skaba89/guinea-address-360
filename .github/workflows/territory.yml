@@ -1,0 +1,26 @@
+name: Territory qualification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install 'jsonschema[format]>=4.23,<5'
+      - run: |
+          python - <<'PY'
+          import json
+          from jsonschema import Draft202012Validator, FormatChecker
+          schema = json.load(open('data/reference/territory.schema.json'))
+          Draft202012Validator.check_schema(schema)
+          v = Draft202012Validator(schema, format_checker=FormatChecker())
+          record = dict(id='00000000-0000-0000-0000-000000000001', name='DEMO', kind='commune', source='synthetic', status='synthetic')
+          v.validate(record)
+          assert not v.is_valid(dict(record, status='validated'))
+          assert not v.is_valid(dict(record, id='invalid'))
+          v.validate(dict(record, status='validated', official_code='TEST', source_date='2026-01-01'))
+          PY
