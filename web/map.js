@@ -1,0 +1,4 @@
+const statusEl=document.querySelector('#status');
+const map=new maplibregl.Map({container:'map',style:{version:8,sources:{},layers:[{id:'background',type:'background',paint:{'background-color':'#eee9f6'}}]},center:[-12.86,10.06],zoom:14});
+map.addControl(new maplibregl.NavigationControl());
+map.on('load',async()=>{try{const r=await fetch('/v1/demo/features');if(!r.ok)throw Error('API');const data=await r.json();map.addSource('demo',{type:'geojson',data});map.addLayer({id:'demo-points',type:'circle',source:'demo',paint:{'circle-radius':10,'circle-color':'#6840ae','circle-stroke-width':2,'circle-stroke-color':'white'}});map.on('click','demo-points',e=>{statusEl.textContent='Adresse expérimentale : '+String(e.features[0].id);});statusEl.textContent='Sélectionnez le point fictif.';}catch{statusEl.textContent='API cartographique indisponible.';}});
