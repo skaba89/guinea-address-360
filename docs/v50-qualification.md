@@ -1,0 +1,2 @@
+# V50 — Gate 40/100
+NO-GO until integrated API/PostGIS, browser offline/reconnect, verified identities, RLS on actual application paths, licensed source import, QR decoding and recovery evidence are collected on one commit. The load smoke is 100 health requests with eight workers, not capacity certification or a penetration test. No production deployment. Record CI URLs and actual outcomes; human approval required.
