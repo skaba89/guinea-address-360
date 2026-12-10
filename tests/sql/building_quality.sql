@@ -1,0 +1,7 @@
+BEGIN;
+INSERT INTO geo.territory(id,name,kind) VALUES ('00000000-0000-0000-0000-000000000091','TEST','commune');
+INSERT INTO geo.building(id,territory_id) VALUES ('00000000-0000-0000-0000-000000000092','00000000-0000-0000-0000-000000000091');
+DO $$ BEGIN
+ IF (SELECT quality_status FROM geo.building_quality WHERE id='00000000-0000-0000-0000-000000000092') <> 'missing' THEN RAISE EXCEPTION 'quality check failed'; END IF;
+END $$;
+ROLLBACK;
