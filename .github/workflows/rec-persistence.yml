@@ -1,0 +1,23 @@
+name: REC persistence proof
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  persistence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GA360_DB_PASSWORD: ci-only-password
+      GA360_DATABASE_URL: postgresql://ga360:ci-only-password@db:5432/ga360
+      GA360_DEMO_TOKEN: ci-only-token-not-for-production-123456789
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f compose.mvp.yml up --build -d
+      - run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8086/healthz; then break; fi
+            sleep 2
+          done
+          python scripts/rec_persistence_check.py
+      - if: always()
+        run: docker compose -f compose.mvp.yml down -v
