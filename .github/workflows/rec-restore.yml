@@ -1,0 +1,24 @@
+name: REC backup restore
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  restore:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GA360_DB_PASSWORD: ci-only-password
+      GA360_DATABASE_URL: postgresql://ga360:ci-only-password@db:5432/ga360
+      GA360_DEMO_TOKEN: ci-only-token-not-for-production-123456789
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f compose.mvp.yml up -d --wait db
+      - run: |
+          docker compose -f compose.mvp.yml exec -T db psql -U ga360 -d ga360 -v ON_ERROR_STOP=1 -c "INSERT INTO geo.territory(id,name,kind) VALUES ('00000000-0000-0000-0000-000000000099','RESTORE TEST','commune')"
+          bash scripts/rec_backup.sh /tmp/ga360.dump
+          sha256sum -c /tmp/ga360.dump.sha256
+          docker compose -f compose.mvp.yml exec -T db createdb -U ga360 restore_test
+          docker compose -f compose.mvp.yml exec -T db pg_restore -U ga360 -d restore_test --exit-on-error < /tmp/ga360.dump
+          test "$(docker compose -f compose.mvp.yml exec -T db psql -U ga360 -d restore_test -Atc "SELECT count(*) FROM geo.territory WHERE name='RESTORE TEST'")" = 1
+      - if: always()
+        run: docker compose -f compose.mvp.yml down -v
