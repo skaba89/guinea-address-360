@@ -1,0 +1,2 @@
+# REC MVP
+Utiliser un mot de passe aléatoire et un jeton de 32 caractères minimum, fournis hors Git. GA360_DATABASE_URL doit cibler db:5432 avec identifiants correspondants (URL encodée). docker compose -f compose.mvp.yml up --build. Initialisation SQL uniquement sur volume neuf. Aucun port DB publié. Le rôle DB initial est privilégié : à restreindre avant tout usage hors REC. Dépend du montage V31.
