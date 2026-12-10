@@ -1,0 +1,28 @@
+name: REC live offline browser
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      GA360_DB_PASSWORD: ci-only-password
+      GA360_DATABASE_URL: postgresql://ga360:ci-only-password@db:5432/ga360
+      GA360_DEMO_TOKEN: ci-only-token-not-for-production-123456789
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm --prefix tests/browser install
+      - run: cd tests/browser && npx playwright install --with-deps chromium
+      - run: docker compose -f compose.mvp.yml up --build -d
+      - run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8086/healthz; then break; fi
+            sleep 2
+          done
+          node tests/browser/rec-live.cjs
+      - if: always()
+        run: docker compose -f compose.mvp.yml down -v
