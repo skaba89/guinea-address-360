@@ -1,0 +1,22 @@
+name: Commune RLS qualification
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  sql:
+    runs-on: ubuntu-24.04
+    services:
+      db:
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_USER: test
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: geo_test
+        ports: ['5432:5432']
+        options: --health-cmd "pg_isready -U test -d geo_test" --health-interval 5s --health-timeout 5s --health-retries 20
+    env:
+      PGPASSWORD: test
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - run: psql -h localhost -U test -d geo_test -v ON_ERROR_STOP=1 -f infrastructure/postgis/001_initial.sql -f infrastructure/postgis/006_commune_rls.sql -f tests/sql/commune_rls.sql
