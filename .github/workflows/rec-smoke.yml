@@ -1,0 +1,19 @@
+name: REC smoke
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  rec:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f compose.rec.yml up --build -d --wait --wait-timeout 120
+      - run: |
+          curl --fail --silent http://127.0.0.1:8086/healthz | python -c "import json,sys; assert json.load(sys.stdin)['status']=='ok'"
+          curl --fail --silent http://127.0.0.1:8086/v1/demo/features | python -c "import json,sys; assert json.load(sys.stdin)['type']=='FeatureCollection'"
+          curl --fail --silent http://127.0.0.1:8086/v1/demo/addresses/DEMO-R001-24/qr -o /tmp/demo.png
+          python -c "assert open('/tmp/demo.png','rb').read(8)==bytes.fromhex('89504e470d0a1a0a')"
+      - if: always()
+        run: docker compose -f compose.rec.yml logs --no-color
+      - if: always()
+        run: docker compose -f compose.rec.yml down
