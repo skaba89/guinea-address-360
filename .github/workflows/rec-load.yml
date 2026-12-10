@@ -1,0 +1,14 @@
+name: REC load smoke
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  load:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose -f compose.rec.yml up --build -d --wait --wait-timeout 120
+      - run: python scripts/rec_load.py
+      - if: always()
+        run: docker compose -f compose.rec.yml down
