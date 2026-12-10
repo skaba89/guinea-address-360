@@ -1,0 +1,2 @@
+# Gate MVP 40/100
+NO-GO par défaut. Après fusion V31–V39, exécuter sur un SHA unique : démarrage Docker avec PostGIS sur volume neuf, accès hub et carte, capture autorisée et refus non autorisé, doublon idempotent et conflit 409, persistance après redémarrage, synchronisation navigateur hors ligne puis reconnexion, lecture QR indépendante, import OSM avec contrôle de provenance, revue RBAC et isolation. Aucun déploiement public. Le score est soumis à revue humaine et preuves horodatées.
