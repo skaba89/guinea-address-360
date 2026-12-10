@@ -1,0 +1,14 @@
+name: QR independent decode
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  decode:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt 'zxing-cpp>=2.3,<4'
+      - run: PYTHONPATH=. python tests/qr_decode/check.py
