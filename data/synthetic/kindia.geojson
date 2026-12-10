@@ -1,0 +1,61 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "DEMO-R001",
+      "geometry": {
+        "type": "LineString",
+        "coordinates": [
+          [
+            -12.861,
+            10.06
+          ],
+          [
+            -12.859,
+            10.06
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "road",
+        "status": "synthetic"
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "DEMO-B001",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              -12.8602,
+              10.0602
+            ],
+            [
+              -12.8601,
+              10.0602
+            ],
+            [
+              -12.8601,
+              10.0603
+            ],
+            [
+              -12.8602,
+              10.0603
+            ],
+            [
+              -12.8602,
+              10.0602
+            ]
+          ]
+        ]
+      },
+      "properties": {
+        "kind": "building",
+        "status": "synthetic"
+      }
+    }
+  ]
+}
