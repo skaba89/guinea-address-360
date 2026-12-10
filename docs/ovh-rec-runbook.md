@@ -1,0 +1,2 @@
+# REC OVH — operator runbook
+Use a dedicated compose project and non-public loopback binding. Provision secrets outside Git; run bash scripts/rec_preflight.sh. Verify available disk, backups, restricted reverse proxy and TLS before operator-approved deployment. Do not expose port 8086 publicly. Current database owner is privileged; restricted identity and RLS roles must be integrated before real data. No VPS access or deployment performed.
