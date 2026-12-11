@@ -7,9 +7,16 @@ services:
       POSTGRES_PASSWORD: ${GA360_DB_PASSWORD:?set GA360_DB_PASSWORD}
     volumes:
       - dbdata:/var/lib/postgresql/data
-      - ./infrastructure/postgis/001_initial.sql:/docker-entrypoint-initdb.d/10.sql:ro
-      - ./infrastructure/postgis/002_address.sql:/docker-entrypoint-initdb.d/20.sql:ro
-      - ./infrastructure/postgis/003_capture.sql:/docker-entrypoint-initdb.d/30.sql:ro
+      - ./infrastructure/postgis/001_initial.sql:/docker-entrypoint-initdb.d/010.sql:ro
+      - ./infrastructure/postgis/002_address.sql:/docker-entrypoint-initdb.d/020.sql:ro
+      - ./infrastructure/postgis/003_capture.sql:/docker-entrypoint-initdb.d/030.sql:ro
+      - ./infrastructure/postgis/004_building_quality.sql:/docker-entrypoint-initdb.d/040.sql:ro
+      - ./infrastructure/postgis/005_metric_projection.sql:/docker-entrypoint-initdb.d/050.sql:ro
+      - ./infrastructure/postgis/006_commune_rls.sql:/docker-entrypoint-initdb.d/060.sql:ro
+      - ./infrastructure/postgis/007_road_candidates.sql:/docker-entrypoint-initdb.d/070.sql:ro
+      - ./infrastructure/postgis/008_identity.sql:/docker-entrypoint-initdb.d/080.sql:ro
+      - ./infrastructure/postgis/009_review.sql:/docker-entrypoint-initdb.d/090.sql:ro
+      - ./infrastructure/postgis/010_runtime_roles.sql:/docker-entrypoint-initdb.d/100.sql:ro
     healthcheck:
       test: ["CMD-SHELL","pg_isready -U ga360 -d ga360"]
       interval: 5s
@@ -20,6 +27,7 @@ services:
     environment:
       GA360_DATABASE_URL: ${GA360_DATABASE_URL:?set GA360_DATABASE_URL}
       GA360_DEMO_TOKEN: ${GA360_DEMO_TOKEN:?set GA360_DEMO_TOKEN}
+      GA360_IDENTITY_DATABASE_URL: ${GA360_IDENTITY_DATABASE_URL:-}
     depends_on:
       db:
         condition: service_healthy
