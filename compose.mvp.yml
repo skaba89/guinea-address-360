@@ -20,7 +20,7 @@ services:
       - ./infrastructure/postgis/011_review_submission.sql:/docker-entrypoint-initdb.d/110.sql:ro
       - ./infrastructure/postgis/012_submission_grants.sql:/docker-entrypoint-initdb.d/120.sql:ro
     healthcheck:
-      test: ["CMD-SHELL","pg_isready -U ga360 -d ga360"]
+      test: ["CMD-SHELL","pg_isready -h 127.0.0.1 -U ga360 -d ga360"]
       interval: 5s
       timeout: 5s
       retries: 20
