@@ -1,0 +1,2 @@
+# V90 — Pilot readiness gate
+NO-GO by default. Assess evidence on one candidate SHA. The checker validates metadata, not evidence authenticity or institutional approval. An operator must inspect actual runs, test the mounted municipal routes against restricted PostgreSQL roles, verify offline replay and review consistency, validate licensed pilot geography, rehearse remote restore, and obtain written municipal authorization. No production rollout or real address publication until human approval.
