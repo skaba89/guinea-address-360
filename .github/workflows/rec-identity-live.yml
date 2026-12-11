@@ -1,0 +1,33 @@
+name: REC persistent identity
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  identity:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      GA360_DB_PASSWORD: ci-only-password
+      GA360_DATABASE_URL: postgresql://ga360:ci-only-password@db:5432/ga360
+      GA360_DEMO_TOKEN: ci-only-token-not-for-production-123456789
+      GA360_IDENTITY_DATABASE_URL: postgresql://ci_identity:ci-identity-password@db:5432/ga360
+      GA360_TEST_PASSWORD: ci-account-password-only
+      GA360_ADMIN_DSN: postgresql://ga360:ci-only-password@127.0.0.1:55436/ga360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: |
+          printf 'services:\n  db:\n    ports: ["127.0.0.1:55436:5432"]\n' > /tmp/ga360-ci-db.yml
+          docker compose -f compose.mvp.yml -f /tmp/ga360-ci-db.yml up -d --wait db
+          docker compose -f compose.mvp.yml -f /tmp/ga360-ci-db.yml exec -T db psql -U ga360 -d ga360 -v ON_ERROR_STOP=1 -c "CREATE ROLE ci_identity LOGIN PASSWORD 'ci-identity-password' NOSUPERUSER NOBYPASSRLS; GRANT ga360_identity TO ci_identity;"
+          docker compose -f compose.mvp.yml -f /tmp/ga360-ci-db.yml up --build -d api
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:8086/healthz; then break; fi
+            sleep 2
+          done
+          python -m scripts.identity_live_check
+      - if: always()
+        run: docker compose -f compose.mvp.yml -f /tmp/ga360-ci-db.yml down -v
