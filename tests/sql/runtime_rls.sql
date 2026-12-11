@@ -1,0 +1,17 @@
+BEGIN;
+CREATE ROLE ci_municipal LOGIN NOSUPERUSER NOBYPASSRLS;
+GRANT ga360_municipal TO ci_municipal;
+INSERT INTO geo.territory(id,name,kind) VALUES ('00000000-0000-0000-0000-000000000021','A','commune'),('00000000-0000-0000-0000-000000000022','B','commune');
+SET LOCAL ROLE ci_municipal;
+SELECT set_config('ga360.commune_id','00000000-0000-0000-0000-000000000021',true);
+INSERT INTO geo.commune_capture VALUES ('00000000-0000-0000-0000-000000000023','00000000-0000-0000-0000-000000000021',ST_SetSRID(ST_Point(0,0),4326));
+DO $$ BEGIN
+ IF (SELECT count(*) FROM geo.commune_capture)<>1 THEN RAISE EXCEPTION 'scope failed'; END IF;
+ BEGIN
+ INSERT INTO geo.commune_capture VALUES ('00000000-0000-0000-0000-000000000024','00000000-0000-0000-0000-000000000022',ST_SetSRID(ST_Point(0,0),4326));
+ RAISE EXCEPTION 'cross-tenant insert accepted';
+ EXCEPTION WHEN insufficient_privilege THEN NULL; END;
+END $$;
+SELECT set_config('ga360.commune_id','00000000-0000-0000-0000-000000000022',true);
+DO $$ BEGIN IF (SELECT count(*) FROM geo.commune_capture)<>0 THEN RAISE EXCEPTION 'scope leaked'; END IF; END $$;
+ROLLBACK;
