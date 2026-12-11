@@ -5,7 +5,7 @@ import psycopg
 from fastapi import APIRouter,Depends,HTTPException
 from pydantic import BaseModel,Field
 from app.identity_routes import require_principal
-from app.scoped_capture import write_capture
+from app.secure_capture_idempotency import store
 router=APIRouter(prefix="/v1/municipal")
 class Capture(BaseModel):
     id:UUID
@@ -18,9 +18,9 @@ def capture(data:Capture,p=Depends(require_principal)):
     if not dsn: raise HTTPException(503,"Unavailable")
     try:
         with psycopg.connect(dsn,connect_timeout=5) as conn:
-            write_capture(conn,p,p.commune,data.id,data.lon,data.lat)
+            status=store(conn,p,data.id,data.lon,data.lat)
     except PermissionError: raise HTTPException(403,"Forbidden")
-    except ValueError: raise HTTPException(422,"Invalid capture")
+    except ValueError: raise HTTPException(409,"Capture conflict")
     except psycopg.errors.UniqueViolation: raise HTTPException(409,"Capture already exists")
     except psycopg.Error: raise HTTPException(503,"Unavailable")
-    return {"id":str(data.id),"status":"created"}
+    return {"id":str(data.id),"status":status}
