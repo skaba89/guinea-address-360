@@ -18,5 +18,11 @@ jobs:
       PGPASSWORD: test
     steps:
       - uses: actions/checkout@v4
-      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
-      - run: psql -h localhost -U test -d geo_test -v ON_ERROR_STOP=1 -f infrastructure/postgis/001_initial.sql -f infrastructure/postgis/005_metric_projection.sql -f tests/sql/metric_projection.sql
+      - name: Execute SQL qualification using PostGIS container
+        env:
+          DB_CONTAINER: ${{ job.services.db.id }}
+        run: |
+          set -euo pipefail
+          for file in infrastructure/postgis/001_initial.sql infrastructure/postgis/005_metric_projection.sql tests/sql/metric_projection.sql; do
+            docker exec -i "$DB_CONTAINER" psql -U test -d geo_test -v ON_ERROR_STOP=1 < "$file"
+          done
